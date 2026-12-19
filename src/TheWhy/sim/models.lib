@@ -1,0 +1,8 @@
+* Device models for the TheWhy netlists
+* onsemi 2N5088 datasheet model
+.model 2N5088 NPN(Is=5.911f Xti=3 Eg=1.11 Vaf=62.37 Bf=1.122K Ne=1.394 Ise=5.911f Ikf=14.92m Xtb=1.5 Br=1.271 Isc=0 Ikr=0 Rc=1.61 Cjc=4.017p Mjc=.3174 Vjc=.75 Fc=.5 Cje=4.973p Mje=.4146 Vje=.75 Tr=4.673n Tf=821.7p Itf=.35 Vtf=4 Xtf=7 Rb=10)
+* No published model for the 2N5133 / FS36999: the 2N5088 die with Bf cut
+* so hFE is about 200 at the 0.4 mA these stages run at
+.model 2N5133 NPN(Is=5.911f Xti=3 Eg=1.11 Vaf=62.37 Bf=BF5133 Ne=1.394 Ise=5.911f Ikf=14.92m Xtb=1.5 Br=1.271 Isc=0 Ikr=0 Rc=1.61 Cjc=4.017p Mjc=.3174 Vjc=.75 Fc=.5 Cje=4.973p Mje=.4146 Vje=.75 Tr=4.673n Tf=821.7p Itf=.35 Vtf=4 Xtf=7 Rb=10)
+* Nexperia 1N4148; the 1N914 is the same die
+.model D1N4148 D(IS=4.352n N=1.906 RS=0.6458 BV=110 IBV=0.0001 CJO=7.048p VJ=0.869 M=0.03 FC=0.5 TT=3.48n)
