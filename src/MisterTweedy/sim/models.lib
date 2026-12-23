@@ -1,0 +1,97 @@
+* MisterTweedy tube, rectifier and speaker models for ngspice.
+*
+* Triodes and the pentode use Norman Koren's "improved" equations
+* (normankoren.com/Audio/Tubemodspice_article.html), grid current as
+* Koren's RGI + diode, with no junction or stored-charge capacitance (a
+* real grid has only ccg). Node order: triodes P G K, pentode P G1 K G2.
+
+* 12AX7: Koren's published set
+.subckt 12AX7 p g k params: mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 rgi=2000
++ ccg=2.3p cgp=2.4p ccp=0.9p
+Be1 e1 0 v = v(p,k)/kp*ln(1+exp(min(kp*(1/mu+v(g,k)/sqrt(kvb+v(p,k)*v(p,k))),80)))
+Re1 e1 0 1g
+Bp p k i = 2*pwr(max(v(e1),0),ex)/kg1
+Rcp p k 1g
+C1 g k {ccg}
+C2 g p {cgp}
+C3 p k {ccp}
+Rgi g gi {rgi}
+Dg gi k dx
+.model dx d(is=1n rs=1 cjo=0 tt=0)
+.ends
+
+* 12AY7: measured fit of an Electro-Harmonix 6072A/12AY7EH posted on
+* diyaudio.com; capacitances borrowed from the 12AX7, same construction
+.subckt 12AY7 p g k params: mu=41.78 ex=1.183 kg1=1283.7 kp=328.8 kvb=2847.7
++ rgi=2000 ccg=2.3p cgp=2.4p ccp=0.9p
+Be1 e1 0 v = v(p,k)/kp*ln(1+exp(min(kp*(1/mu+v(g,k)/sqrt(kvb+v(p,k)*v(p,k))),80)))
+Re1 e1 0 1g
+Bp p k i = 2*pwr(max(v(e1),0),ex)/kg1
+Rcp p k 1g
+C1 g k {ccg}
+C2 g p {cgp}
+C3 p k {ccp}
+Rgi g gi {rgi}
+Dg gi k dx
+.model dx d(is=1n rs=1 cjo=0 tt=0)
+.ends
+
+* 5751: diyaudio.com refit of a Siemens datasheet, matching its 250 V /
+* -3 V point (1.0 mA, gm 1200, rp 58k); capacitances from the 12AX7
+.subckt 5751 p g k params: mu=85.54 ex=1.06 kg1=850.1 kp=414.2 kvb=4605
++ rgi=2000 ccg=2.3p cgp=2.4p ccp=0.9p
+Be1 e1 0 v = v(p,k)/kp*ln(1+exp(min(kp*(1/mu+v(g,k)/sqrt(kvb+v(p,k)*v(p,k))),80)))
+Re1 e1 0 1g
+Bp p k i = 2*pwr(max(v(e1),0),ex)/kg1
+Rcp p k 1g
+C1 g k {ccg}
+C2 g p {cgp}
+C3 p k {ccp}
+Rgi g gi {rgi}
+Dg gi k dx
+.model dx d(is=1n rs=1 cjo=0 tt=0)
+.ends
+
+* 6V6GT: fitted by fit6v6.py to the datasheet's typical operation;
+* capacitances and RGI are Koren's 6L6GC values
+.subckt 6V6GT p g k g2 params: mu=9.8 ex=1.35 kg1=2082 kg2=7097 kp=40.84
++ kvb=45.74 rgi=1000 ccg=14p cpg1=0.85p ccp=12p
+Be1 e1 0 v = v(g2,k)/kp*ln(1+exp(min(kp*(1/mu+v(g,k)/max(v(g2,k),1)),80)))
+Re1 e1 0 1meg
+Bp p k i = 2*pwr(max(v(e1),0),ex)/kg1*atan(max(v(p,k),0)/kvb)
+Bs g2 k i = pwr(max(v(g2,k)/mu+v(g,k),0),ex)/kg2
+Rcp p k 1g
+C1 g k {ccg}
+C2 p g {cpg1}
+C3 p k {ccp}
+Rgi g gi {rgi}
+Dg gi k dx
+.model dx d(is=1n rs=1 cjo=0 tt=0)
+.ends
+
+* 5Y3GT half (one plate): Child-law diode, i = k * v^1.5. k puts the drop
+* near 60 V at 125 mA; the B+ voltages are what it gets checked against.
+.subckt RECT5Y3 a k params: kc=2.69e-4
+Bd a k i = kc*pwr(max(v(a,k),0),1.5)
+Rl a k 1g
+.ends
+
+* GZ34 / 5AR4 half: same law, k from RCA's 17 V tube drop at 225 mA
+.subckt RECTGZ34 a k params: kc=3.21e-3
+Bd a k i = kc*pwr(max(v(a,k),0),1.5)
+Rl a k 1g
+.ends
+
+* Jensen P12Q 8 ohm, electrical side (Jensen spec sheet): Re, the lossy
+* voice coil inductance as LR-2 (le1 + (le2 || r2), fitted in the README),
+* then the motional parallel RLC from fs, Qes, Res
+.subckt P12Q8 a b params: re=5.6 le1=0.203m le2=0.442m r2=11.22 res=25.5
++ fs=90.5 qes=2.46
+Rre a n1 {re}
+Lle1 n1 n3 {le1}
+Lle2 n3 n2 {le2}
+Rr2 n3 n2 {r2}
+Rres n2 b {res}
+Cmes n2 b {qes/(6.2831853*fs*re)}
+Lces n2 b {re/(6.2831853*fs*qes)}
+.ends
